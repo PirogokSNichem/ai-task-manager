@@ -1,0 +1,39 @@
+const express = require('express');
+const cors = require('cors');
+require('dotenv').config();
+
+const app = express();
+const PORT = process.env.PORT || 1488;
+
+app.use(cors());
+app.use(express.json());
+app.use('/tasks', tasksRouter);
+const pool = require('./db');
+const tasksRouter = require('./routes/tasks');
+
+app.get('/', (req, res) => {
+    res.json({
+        message: 'Z is running!'
+    });
+});
+
+app.get('/db-check', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT NOW()');
+
+        res.json({
+            message: 'PostgreSQL connection successful!',
+            time: result.rows[0].now
+        });
+    } catch (error) {
+        console.error('Database connection error:', error.message);
+
+        res.status(500).json({
+            message: 'Database connection failed'
+        });
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+});
