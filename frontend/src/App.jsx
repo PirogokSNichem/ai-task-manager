@@ -1,26 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 
-const initialTasks = [
-  {
-    id: 1,
-    title: 'Изучить React',
-    description: 'Пройти базовый курс React',
-    status: 'new',
-  },
-  {
-    id: 2,
-    title: 'Настроить Backend',
-    description: 'Подключить Node.js и Express',
-    status: 'in_progress',
-  },
-  {
-    id: 3,
-    title: 'Создать базу данных',
-    description: 'Подготовить таблицу PostgreSQL',
-    status: 'done',
-  },
-]
+import {
+  getTasks,
+  createTask,
+  updateTaskStatus,
+  deleteTask,
+} from './services/taskService'
 
 const statusLabels = {
   new: 'Новая',
@@ -29,43 +15,78 @@ const statusLabels = {
 }
 
 function App() {
-  const [tasks, setTasks] = useState(initialTasks)
+  const [tasks, setTasks] = useState([])
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
-  function handleSubmit(event) {
+  useEffect(() => {
+    async function loadTasks() {
+      try {
+        const data = await getTasks()
+        setTasks(data)
+      } catch (error) {
+        setError(error.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadTasks()
+  }, [])
+
+  async function handleSubmit(event) {
     event.preventDefault()
 
-    if (!title.trim()) {
-      return
-    }
+    if (!title.trim()) return
 
-    const newTask = {
-      id: Date.now(),
-      title: title.trim(),
-      description: description.trim(),
-      status: 'new',
-    }
+    setError('')
 
-    setTasks((currentTasks) => [newTask, ...currentTasks])
-    setTitle('')
-    setDescription('')
+    try {
+      const newTask = await createTask({
+        title: title.trim(),
+        description: description.trim(),
+      })
+
+      setTasks((currentTasks) => [newTask, ...currentTasks])
+      setTitle('')
+      setDescription('')
+    } catch (error) {
+      setError(error.message)
+    }
   }
 
-  function handleStatusChange(taskId, newStatus) {
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task.id === taskId
-          ? { ...task, status: newStatus }
-          : task
+  async function handleStatusChange(taskId, newStatus) {
+    setError('')
+
+    try {
+      await updateTaskStatus(taskId, newStatus)
+
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task.id === taskId
+            ? { ...task, status: newStatus }
+            : task
+        )
       )
-    )
+    } catch (error) {
+      setError(error.message)
+    }
   }
 
-  function handleDelete(taskId) {
-    setTasks((currentTasks) =>
-      currentTasks.filter((task) => task.id !== taskId)
-    )
+  async function handleDelete(taskId) {
+    setError('')
+
+    try {
+      await deleteTask(taskId)
+
+      setTasks((currentTasks) =>
+        currentTasks.filter((task) => task.id !== taskId)
+      )
+    } catch (error) {
+      setError(error.message)
+    }
   }
 
   const completedTasks = tasks.filter(
@@ -85,9 +106,7 @@ function App() {
 
         <div className="progress-card">
           <span>Выполнено задач</span>
-          <strong>
-            {completedTasks} / {tasks.length}
-          </strong>
+          <strong>{completedTasks} / {tasks.length}</strong>
         </div>
       </header>
 
@@ -128,7 +147,17 @@ function App() {
           </div>
         </div>
 
-        {tasks.length === 0 ? (
+        {error && (
+          <div className="empty-state">
+            <p>Ошибка: {error}</p>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="empty-state">
+            <p>Загрузка задач...</p>
+          </div>
+        ) : tasks.length === 0 ? (
           <div className="empty-state">
             <h3>Пока нет задач</h3>
             <p>Добавь свою первую задачу выше.</p>
@@ -140,6 +169,7 @@ function App() {
                 <div className="task-info">
                   <h3>{task.title}</h3>
                   <p>{task.description || 'Без описания'}</p>
+
                   <span className={`status status-${task.status}`}>
                     {statusLabels[task.status]}
                   </span>
@@ -149,6 +179,7 @@ function App() {
                   <label htmlFor={`status-${task.id}`}>
                     Статус
                   </label>
+
                   <select
                     id={`status-${task.id}`}
                     value={task.status}
