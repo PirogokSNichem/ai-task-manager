@@ -196,17 +196,21 @@ function App() {
             <div className="table-wrapper">
               <table className="tasks-table">
                 <thead>
-                  <tr>
-                    <th>Название</th>
-                    <th>Описание</th>
-                    <th>Статус</th>
-                    <th>Действия</th>
-                  </tr>
+               <thead>
+                 <tr>
+                  <th>ID</th>
+                  <th>Название</th>
+                  <th>Описание</th>
+                  <th>Статус</th>
+                  <th>Действия</th>
+                 </tr>
+                </thead>
                 </thead>
 
                 <tbody>
                   {tasks.map((task) => (
                     <tr key={task.id}>
+                      <td>{task.id}</td>
                       <td className="task-title">
                         {task.title}
                       </td>
