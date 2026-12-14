@@ -305,3 +305,26 @@ button {
     white-space: nowrap;
   }
 }
+
+.export-button {
+  width: 100%;
+  padding: 22px;
+  border: none;
+  border-radius: 12px;
+  background-color: #16834a;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.export-button:hover {
+  background-color: #116b3b;
+}
+
+.export-button:disabled {
+  background-color: #64748b;
+  cursor: not-allowed;
+}
+

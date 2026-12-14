@@ -6,6 +6,7 @@ import {
   createTask,
   updateTaskStatus,
   deleteTask,
+  downloadTasksCsv,
 } from './services/taskService'
 
 const statusLabels = {
@@ -21,6 +22,7 @@ function App() {
   const [page, setPage] = useState('home')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [exporting, setExporting] = useState(false)
 
   useEffect(() => {
     async function loadTasks() {
@@ -91,6 +93,19 @@ function App() {
     }
   }
 
+  async function handleDownloadCsv() {
+  setError('')
+  setExporting(true)
+
+  try {
+    await downloadTasksCsv()
+  } catch (error) {
+    setError(error.message)
+  } finally {
+    setExporting(false)
+  }
+}
+
   return (
     <main className="app">
       <header className="header">
@@ -117,6 +132,13 @@ function App() {
             }}
           >
             Список задач
+          </button>
+          <button
+           className="export-button"
+           onClick={handleDownloadCsv}
+           disabled={exporting}
+          >
+           {exporting ? 'Подготовка CSV...' : '↓ Скачать CSV'}
           </button>
         </section>
       )}

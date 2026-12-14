@@ -1,9 +1,82 @@
+const { spawn } = require('child_process');
+const path = require('path');
 const express = require('express');
 const pool = require('../db');
 
 const router = express.Router();
 
 const allowedStatuses = ['new', 'in_progress', 'done'];
+
+router.get('/export/csv', (req, res) => {
+    const scriptPath = path.join(
+        __dirname,
+        '../../python/export_tasks.py'
+    );
+
+    const pythonCommand = process.env.PYTHON_PATH || 'python';
+
+    const pythonProcess = spawn(pythonCommand, [scriptPath]);
+
+    let output = '';
+    let errorOutput = '';
+
+    pythonProcess.stdout.on('data', (data) => {
+        output += data.toString();
+    });
+
+    pythonProcess.stderr.on('data', (data) => {
+        errorOutput += data.toString();
+    });
+
+    pythonProcess.on('error', (error) => {
+        console.error(error.message);
+
+        if (!res.headersSent) {
+            res.status(500).json({
+                message: 'Failed to start Python export'
+            });
+        }
+    });
+
+    pythonProcess.on('close', (code) => {
+        if (code !== 0) {
+            console.error(errorOutput);
+
+            return res.status(500).json({
+                message: 'CSV export failed'
+            });
+        }
+
+        const filePathLine = output
+            .split(/\r?\n/)
+            .find((line) => line.startsWith('CSV_FILE:'));
+
+        if (!filePathLine) {
+            return res.status(500).json({
+                message: 'CSV file path not found'
+            });
+        }
+
+        const csvFilePath = filePathLine.substring('CSV_FILE:'.length);
+
+        res.download(
+            csvFilePath,
+            path.basename(csvFilePath),
+            (error) => {
+                if (error) {
+                    console.error(error.message);
+
+                    if (!res.headersSent) {
+                        res.status(500).json({
+                            message: 'Failed to download CSV'
+                        });
+                    }
+                }
+            }
+        );
+    });
+});
+
 
 router.get('/', async (req, res) => {
     try {

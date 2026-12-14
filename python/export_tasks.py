@@ -1,4 +1,6 @@
+
 import csv
+import sys
 from pathlib import Path
 
 import pg8000
@@ -24,12 +26,13 @@ missing_settings = [
 ]
 
 if missing_settings:
-    raise ValueError(
-        f"В backend/.env отсутствуют настройки: {', '.join(missing_settings)}"
+    print(
+        f"Отсутствуют настройки: {', '.join(missing_settings)}",
+        file=sys.stderr
     )
+    sys.exit(1)
 
 output_directory = Path(__file__).resolve().parent
-
 file_number = 1
 
 while True:
@@ -75,12 +78,11 @@ try:
         writer.writerow(columns)
         writer.writerows(tasks)
 
-    print("Экспорт завершён успешно!")
-    print(f"Количество задач: {len(tasks)}")
-    print(f"Файл сохранён: {csv_file}")
+    print(f"CSV_FILE:{csv_file.resolve()}")
 
 except Exception as error:
-    print(f"Ошибка при экспорте задач: {error}")
+    print(f"Ошибка экспорта: {error}", file=sys.stderr)
+    sys.exit(1)
 
 finally:
     if connection is not None:
