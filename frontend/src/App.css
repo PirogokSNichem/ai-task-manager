@@ -163,8 +163,35 @@ button {
 
 .tasks-table {
   width: 100%;
+  min-width: 700px;
+  table-layout: fixed;
   border-collapse: collapse;
   text-align: left;
+}
+
+.tasks-table th:nth-child(1),
+.tasks-table td:nth-child(1) {
+  width: 7%;
+}
+
+.tasks-table th:nth-child(2),
+.tasks-table td:nth-child(2) {
+  width: 27%;
+}
+
+.tasks-table th:nth-child(3),
+.tasks-table td:nth-child(3) {
+  width: 26%;
+}
+
+.tasks-table th:nth-child(4),
+.tasks-table td:nth-child(4) {
+  width: 20%;
+}
+
+.tasks-table th:nth-child(5),
+.tasks-table td:nth-child(5) {
+  width: 20%;
 }
 
 .tasks-table th {
@@ -180,6 +207,7 @@ button {
   border-top: 1px solid #374151;
   color: #d1d5db;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .tasks-table tr:hover td {

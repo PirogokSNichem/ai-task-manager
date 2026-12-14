@@ -195,7 +195,6 @@ function App() {
           ) : (
             <div className="table-wrapper">
               <table className="tasks-table">
-                <thead>
                <thead>
                  <tr>
                   <th>ID</th>
@@ -204,7 +203,6 @@ function App() {
                   <th>Статус</th>
                   <th>Действия</th>
                  </tr>
-                </thead>
                 </thead>
 
                 <tbody>
