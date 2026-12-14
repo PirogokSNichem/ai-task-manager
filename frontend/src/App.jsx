@@ -18,6 +18,7 @@ function App() {
   const [tasks, setTasks] = useState([])
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [page, setPage] = useState('home')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -52,6 +53,7 @@ function App() {
       setTasks((currentTasks) => [newTask, ...currentTasks])
       setTitle('')
       setDescription('')
+      setPage('list')
     } catch (error) {
       setError(error.message)
     }
@@ -89,122 +91,163 @@ function App() {
     }
   }
 
-  const completedTasks = tasks.filter(
-    (task) => task.status === 'done'
-  ).length
-
   return (
     <main className="app">
       <header className="header">
-        <div>
-          <p className="eyebrow">PERSONAL WORKSPACE</p>
-          <h1>AI Task Manager</h1>
-          <p className="subtitle">
-            Организуй задачи и следи за своим прогрессом.
-          </p>
-        </div>
-
-        <div className="progress-card">
-          <span>Выполнено задач</span>
-          <strong>{completedTasks} / {tasks.length}</strong>
-        </div>
+        <h1>Task Manager</h1>
       </header>
 
-      <section className="form-card">
-        <h2>Новая задача</h2>
-
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="task-title">Название задачи</label>
-          <input
-            id="task-title"
-            type="text"
-            placeholder="Например, изучить JavaScript"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            required
-          />
-
-          <label htmlFor="task-description">Описание</label>
-          <textarea
-            id="task-description"
-            placeholder="Добавь подробности о задаче..."
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            rows="3"
-          />
-
-          <button className="add-button" type="submit">
-            + Добавить задачу
+      {page === 'home' && (
+        <section className="home-section">
+          <button
+            className="navigation-button create-navigation"
+            onClick={() => {
+              setError('')
+              setPage('create')
+            }}
+          >
+            + Создание задачи
           </button>
-        </form>
-      </section>
 
-      <section className="tasks-section">
-        <div className="section-heading">
-          <div>
-            <h2>Мои задачи</h2>
-            <p>Всего задач: {tasks.length}</p>
-          </div>
-        </div>
+          <button
+            className="navigation-button list-navigation"
+            onClick={() => {
+              setError('')
+              setPage('list')
+            }}
+          >
+            Список задач
+          </button>
+        </section>
+      )}
 
-        {error && (
-          <div className="empty-state">
-            <p>Ошибка: {error}</p>
-          </div>
-        )}
+      {page === 'create' && (
+        <section className="content-section">
+          <button
+            className="back-button"
+            onClick={() => {
+              setError('')
+              setPage('home')
+            }}
+          >
+            ← Назад
+          </button>
 
-        {loading ? (
-          <div className="empty-state">
-            <p>Загрузка задач...</p>
-          </div>
-        ) : tasks.length === 0 ? (
-          <div className="empty-state">
-            <h3>Пока нет задач</h3>
-            <p>Добавь свою первую задачу выше.</p>
-          </div>
-        ) : (
-          <div className="task-list">
-            {tasks.map((task) => (
-              <article className="task-card" key={task.id}>
-                <div className="task-info">
-                  <h3>{task.title}</h3>
-                  <p>{task.description || 'Без описания'}</p>
+          <h2>Создание задачи</h2>
 
-                  <span className={`status status-${task.status}`}>
-                    {statusLabels[task.status]}
-                  </span>
-                </div>
+          {error && <p className="error-message">{error}</p>}
 
-                <div className="task-actions">
-                  <label htmlFor={`status-${task.id}`}>
-                    Статус
-                  </label>
+          <form className="task-form" onSubmit={handleSubmit}>
+            <label htmlFor="task-title">
+              Название задачи
+            </label>
 
-                  <select
-                    id={`status-${task.id}`}
-                    value={task.status}
-                    onChange={(event) =>
-                      handleStatusChange(task.id, event.target.value)
-                    }
-                  >
-                    <option value="new">Новая</option>
-                    <option value="in_progress">В процессе</option>
-                    <option value="done">Выполнена</option>
-                  </select>
+            <input
+              id="task-title"
+              type="text"
+              placeholder="Введите название задачи"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              required
+            />
 
-                  <button
-                    className="delete-button"
-                    type="button"
-                    onClick={() => handleDelete(task.id)}
-                  >
-                    Удалить
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+            <label htmlFor="task-description">
+              Описание задачи
+            </label>
+
+            <textarea
+              id="task-description"
+              placeholder="Введите описание"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              rows="4"
+            />
+
+            <button className="add-button" type="submit">
+              Создать задачу
+            </button>
+          </form>
+        </section>
+      )}
+
+      {page === 'list' && (
+        <section className="content-section">
+          <button
+            className="back-button"
+            onClick={() => {
+              setError('')
+              setPage('home')
+            }}
+          >
+            ← Назад
+          </button>
+
+          <h2>Список задач</h2>
+
+          {error && <p className="error-message">{error}</p>}
+
+          {loading ? (
+            <p className="empty-state">Загрузка задач...</p>
+          ) : tasks.length === 0 ? (
+            <p className="empty-state">
+              Пока нет задач. Создай свою первую задачу!
+            </p>
+          ) : (
+            <div className="table-wrapper">
+              <table className="tasks-table">
+                <thead>
+                  <tr>
+                    <th>Название</th>
+                    <th>Описание</th>
+                    <th>Статус</th>
+                    <th>Действия</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {tasks.map((task) => (
+                    <tr key={task.id}>
+                      <td className="task-title">
+                        {task.title}
+                      </td>
+
+                      <td>
+                        {task.description || 'Без описания'}
+                      </td>
+
+                      <td>
+                        <select
+                          className={`status-select status-${task.status}`}
+                          value={task.status}
+                          onChange={(event) =>
+                            handleStatusChange(
+                              task.id,
+                              event.target.value
+                            )
+                          }
+                        >
+                          <option value="new">Новая</option>
+                          <option value="in_progress">В процессе</option>
+                          <option value="done">Выполнена</option>
+                        </select>
+                      </td>
+
+                      <td>
+                        <button
+                          className="delete-button"
+                          onClick={() => handleDelete(task.id)}
+                        >
+                          Удалить
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
     </main>
   )
 }

@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap');
 
 :root {
-  font-family: 'Inter', Arial, sans-serif;
-  color: #20243a;
-  background: #f5f6fb;
+  font-family: 'Roboto', Arial, sans-serif;
+  color: #f9fafb;
+  background: #111827;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   font-weight: 400;
