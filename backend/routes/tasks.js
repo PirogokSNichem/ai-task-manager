@@ -1,3 +1,4 @@
+
 const { spawn } = require('child_process');
 const path = require('path');
 const express = require('express');
@@ -13,7 +14,8 @@ router.get('/export/csv', (req, res) => {
         '../../python/export_tasks.py'
     );
 
-    const pythonCommand = process.env.PYTHON_PATH || 'python';
+    const pythonCommand = process.env.PYTHON_PATH ||
+        (process.platform === 'win32' ? 'python' : 'python3');
 
     const pythonProcess = spawn(pythonCommand, [scriptPath]);
 
@@ -29,7 +31,7 @@ router.get('/export/csv', (req, res) => {
     });
 
     pythonProcess.on('error', (error) => {
-        console.error(error.message);
+        console.error('Python launch error:', error.message);
 
         if (!res.headersSent) {
             res.status(500).json({
@@ -39,8 +41,12 @@ router.get('/export/csv', (req, res) => {
     });
 
     pythonProcess.on('close', (code) => {
+        if (res.headersSent) {
+            return;
+        }
+
         if (code !== 0) {
-            console.error(errorOutput);
+            console.error('Python export error:', errorOutput);
 
             return res.status(500).json({
                 message: 'CSV export failed'
@@ -57,26 +63,29 @@ router.get('/export/csv', (req, res) => {
             });
         }
 
-        const csvFilePath = filePathLine.substring('CSV_FILE:'.length);
+        const csvFilePath = filePathLine
+            .substring('CSV_FILE:'.length)
+            .trim();
 
         res.download(
             csvFilePath,
             path.basename(csvFilePath),
             (error) => {
                 if (error) {
-                    console.error(error.message);
+                    console.error('CSV download error:', error.message);
 
-                    if (!res.headersSent) {
-                        res.status(500).json({
-                            message: 'Failed to download CSV'
-                        });
+                    if (res.headersSent) {
+                        return res.destroy(error);
                     }
+
+                    res.status(500).json({
+                        message: 'Failed to download CSV'
+                    });
                 }
             }
         );
     });
 });
-
 
 router.get('/', async (req, res) => {
     try {

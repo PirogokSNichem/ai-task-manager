@@ -1,6 +1,7 @@
 
 import csv
 import sys
+import os
 from pathlib import Path
 
 import pg8000
@@ -9,8 +10,22 @@ from dotenv import dotenv_values
 
 project_directory = Path(__file__).resolve().parent.parent
 env_file = project_directory / "backend" / ".env"
-database_settings = dotenv_values(env_file)
+database_settings = {
+    key: os.getenv(key) or value
+    for key, value in dotenv_values(env_file).items()
+}
 
+for setting in [
+    "DB_HOST",
+    "DB_PORT",
+    "DB_NAME",
+    "DB_USER",
+    "DB_PASSWORD",
+]:
+    database_settings[setting] = (
+        os.getenv(setting) or database_settings.get(setting)
+    )
+    
 required_settings = [
     "DB_HOST",
     "DB_PORT",
